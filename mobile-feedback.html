@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Share Your Experience - Medina Tourist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            touch-action: manipulation;
+        }
+
+        .container {
+            max-width: 100%;
+            min-height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+            color: #1a1a1a;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .place-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .place-card h2 {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .place-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        /* Star Rating */
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .star {
+            font-size: 40px;
+            cursor: pointer;
+            color: #ddd;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .star.active {
+            color: #ffc107;
+        }
+
+        .star:active {
+            transform: scale(1.2);
+        }
+
+        /* Text Input */
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Checkboxes */
+        .checkbox-group {
+            display: grid;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .checkbox-item:active {
+            transform: scale(0.98);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Photo Upload */
+        .photo-upload {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .photo-upload:active {
+            transform: scale(0.98);
+        }
+
+        .photo-upload i {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .photo-upload input[type="file"] {
+            display: none;
+        }
+
+        .photo-preview {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .photo-preview img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Success Message */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-screen.show {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        .success-screen h2 {
+            color: #27ae60;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .success-screen p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        .spinner.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+                border-radius: 0;
+            }
+
+            .header {
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">📍</div>
+            <h1>Medina Tourist</h1>
+            <p>Share Your Experience</p>
+        </div>
+
+        <div class="content">
+            <div id="feedbackForm">
+                <div class="place-card">
+                    <h2 id="placeName">Loading...</h2>
+                    <p id="placeDescription">Please share your experience with us.</p>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+
+                <!-- Rating -->
+                <div class="form-section">
+                    <label>How would you rate your experience? <span class="required">*</span></label>
+                    <div class="star-rating" id="starRating">
+                        <span class="star" data-rating="1">⭐</span>
+                        <span class="star" data-rating="2">⭐</span>
+                        <span class="star" data-rating="3">⭐</span>
+                        <span class="star" data-rating="4">⭐</span>
+                        <span class="star" data-rating="5">⭐</span>
+                    </div>
+                </div>
+
+                <!-- Comments -->
+                <div class="form-section">
+                    <label for="comments">Tell us more about your visit</label>
+                    <textarea id="comments" placeholder="What did you enjoy? Any suggestions for improvement?"></textarea>
+                </div>
+
+                <!-- What you liked -->
+                <div class="form-section">
+                    <label>What did you like? (Select all that apply)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="clean" value="Cleanliness">
+                            <label for="clean">Cleanliness</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="staff" value="Helpful Staff">
+                            <label for="staff">Helpful Staff</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="location" value="Great Location">
+                            <label for="location">Great Location</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="atmosphere" value="Peaceful Atmosphere">
+                            <label for="atmosphere">Peaceful Atmosphere</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="facilities" value="Good Facilities">
+                            <label for="facilities">Good Facilities</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="form-section">
+                    <label>Share your photos (Optional)</label>
+                    <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-camera"></i>
+                        <p>Tap to upload photos</p>
+                        <input type="file" id="photoInput" accept="image/*" multiple>
+                    </div>
+                    <div class="photo-preview" id="photoPreview"></div>
+                </div>
+
+                <button class="submit-btn" id="submitBtn" onclick="submitFeedback()">
+                    Submit Feedback
+                </button>
+
+                <div class="spinner" id="spinner"></div>
+            </div>
+
+            <!-- Success Screen -->
+            <div class="success-screen" id="successScreen">
+                <div class="success-icon">✅</div>
+                <h2>Thank You!</h2>
+                <p>Your feedback has been submitted successfully. We appreciate you taking the time to share your experience.</p>
+                <button class="submit-btn" onclick="resetForm()">Submit Another Feedback</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get place ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const placeId = urlParams.get('place') || '1';
+        let selectedRating = 0;
+
+        // Place information
+        const places = {
+            '1': {
+                name: 'Al-Masjid Al-Nabawi',
+                description: 'The Prophet\'s Mosque - One of the holiest sites in Islam'
+            },
+            '2': {
+                name: 'Quba Mosque',
+                description: 'The first mosque built in Islamic history'
+            },
+            '3': {
+                name: 'Mount Uhud',
+                description: 'Historic mountain where the Battle of Uhud took place'
+            },
+            '4': {
+                name: 'Masjid al-Qiblatain',
+                description: 'The mosque with two prayer directions'
+            },
+            '5': {
+                name: 'Badr Battle Site',
+                description: 'Location of the Battle of Badr'
+            },
+            '6': {
+                name: 'Islamic University of Medina',
+                description: 'Premier institution for Islamic studies'
+            },
+            '7': {
+                name: 'Masjid Abu Bakr',
+                description: 'Historic mosque honoring the first Caliph'
+            },
+            '8': {
+                name: 'Masjid Umar',
+                description: 'Historic mosque associated with Umar ibn al-Khattab'
+            },
+            '9': {
+                name: 'Jannat al-Baqi',
+                description: 'Historic Islamic cemetery in Medina'
+            },
+            '10': {
+                name: 'Masjid al-Ghamama',
+                description: 'Historic prayer ground used by Prophet Muhammad'
+            },
+            '11': {
+                name: 'Dar al-Madinah Museum',
+                description: 'Museum showcasing Islamic heritage'
+            },
+            '12': {
+                name: 'Al-Madinah Museum',
+                description: 'State-of-the-art museum with Islamic collections'
+            },
+            '13': {
+                name: 'Seven Mosques',
+                description: 'Historic mosques near Mount Uhud'
+            },
+            '14': {
+                name: 'Masjid al-Jumu\'ah',
+                description: 'Where the Prophet first led Friday prayers'
+            },
+            '15': {
+                name: 'Masjid Ali ibn Abi Talib',
+                description: 'Historic mosque associated with Ali'
+            },
+            '16': {
+                name: 'Al-Madina Date Market',
+                description: 'Traditional market for dates and local products'
+            },
+            '17': {
+                name: 'King Fahd Quran Printing Complex',
+                description: 'World\'s largest Quran printing facility'
+            },
+            '18': {
+                name: 'Saqifah Bani Sa\'idah',
+                description: 'Historic site of first caliphate election'
+            },
+            '19': {
+                name: 'Masjid Bilal',
+                description: 'Named after the first muezzin of Islam'
+            },
+            '20': {
+                name: 'Al-Noor Mall',
+                description: 'Modern shopping center in Medina'
+            }
+        };
+
+        // Display place information
+        const place = places[placeId] || places['1'];
+        document.getElementById('placeName').textContent = place.name;
+        document.getElementById('placeDescription').textContent = place.description;
+
+        // Star rating functionality
+        const stars = document.querySelectorAll('.star');
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.getAttribute('data-rating'));
+                updateStars();
+            });
+        });
+
+        function updateStars() {
+            stars.forEach((star, index) => {
+                if (index < selectedRating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Photo preview
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = '';
+            
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // Submit feedback
+        function submitFeedback() {
+            // Validate rating
+            if (selectedRating === 0) {
+                showError('Please select a rating before submitting.');
+                return;
+            }
+
+            // Get selected checkboxes
+            const liked = [];
+            document.querySelectorAll('.checkbox-item input:checked').forEach(cb => {
+                liked.push(cb.value);
+            });
+
+            // Prepare feedback data
+            const feedback = {
+                placeId: placeId,
+                placeName: place.name,
+                rating: selectedRating,
+                comments: document.getElementById('comments').value,
+                liked: liked,
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Feedback submitted:', feedback);
+
+            // Show loading
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('spinner').classList.add('show');
+
+            // Simulate API call (replace with actual API endpoint)
+            setTimeout(() => {
+                // Hide loading
+                document.getElementById('spinner').classList.remove('show');
+                document.getElementById('submitBtn').disabled = false;
+
+                // Show success
+                document.getElementById('feedbackForm').style.display = 'none';
+                document.getElementById('successScreen').classList.add('show');
+
+                // Store feedback locally (optional)
+                const allFeedback = JSON.parse(localStorage.getItem('medinaTouristFeedback') || '[]');
+                allFeedback.push(feedback);
+                localStorage.setItem('medinaTouristFeedback', JSON.stringify(allFeedback));
+            }, 1500);
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+            setTimeout(() => {
+                errorEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('feedbackForm').style.display = 'block';
+            document.getElementById('successScreen').classList.remove('show');
+            selectedRating = 0;
+            updateStars();
+            document.getElementById('comments').value = '';
+            document.querySelectorAll('.checkbox-item input').forEach(cb => cb.checked = false);
+            document.getElementById('photoPreview').innerHTML = '';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>

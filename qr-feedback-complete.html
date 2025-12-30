@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina Tourist - Place Feedback System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #d4af37;
+            --primary-dark: #b8860b;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        /* ===== Screen Styles ===== */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== QR Code Screen ===== */
+        .qr-screen {
+            text-align: center;
+        }
+
+        .qr-display {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        #qrCode {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .qr-info {
+            background: #e8f4f8;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* ===== Place Selection Screen ===== */
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-bar i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+            pointer-events: none;
+        }
+
+        .places-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .place-item {
+            border: 1px solid var(--light);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .place-item:hover {
+            border-color: var(--primary);
+            background: #fff9f0;
+            transform: translateX(5px);
+        }
+
+        .place-name {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .place-desc {
+            font-size: 13px;
+            color: var(--secondary);
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .place-rating {
+            font-size: 12px;
+            color: var(--warning);
+        }
+
+        /* ===== Feedback Form Screen ===== */
+        .place-header {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .place-header h2 {
+            color: var(--secondary);
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .place-header .rating-summary {
+            font-size: 13px;
+            color: var(--secondary);
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 14px;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            font-size: 32px;
+        }
+
+        .star {
+            cursor: pointer;
+            color: var(--light);
+            transition: all 0.2s;
+        }
+
+        .star:hover,
+        .star.active {
+            color: var(--warning);
+            transform: scale(1.2);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--light);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: var(--secondary);
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        /* ===== Reviews List Screen ===== */
+        .reviews-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            background: var(--light);
+            border-radius: 4px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .review-rating {
+            color: var(--warning);;
+            font-size: 14px;
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: var(--secondary);
+            opacity: 0.6;
+        }
+
+        .review-text {
+            color: var(--secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+        }
+
+        /* ===== Messages ===== */
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--success);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* ===== Modal ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .modal-content h3 {
+            color: var(--success);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .star-rating {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-location-dot"></i> Medina Tourist</h1>
+            <p>Share Your Experience</p>
+        </div>
+
+        <div class="content">
+            <!-- ===== Screen 1: QR Code Generation ===== -->
+            <div id="qrScreen" class="screen active">
+                <h2 style="color: var(--secondary); margin-bottom: 20px;">Generate QR Codes</h2>
+                
+                <div class="form-group">
+                    <label>Select a Place:</label>
+                    <select id="qrPlaceSelect" style="width: 100%; padding: 10px; border: 2px solid var(--light); border-radius: 6px;">
+                        <option value="">-- Choose Place --</option>
+                    </select>
+                </div>
+
+                <div class="qr-display" id="qrCodeContainer">
+                    <p style="color: var(--secondary); margin-bottom: 15px;">QR code will appear here</p>
+                    <div id="qrCode"></div>
+                </div>
+
+                <div class="qr-info">
+                    <strong>📋 How to use:</strong><br>
+                    1. Select a place above<br>
+                    2. A QR code will be generated<br>
+                    3. Print or display the QR code at the location<br>
+                    4. Tourists scan it with their phones<br>
+                    5. They're taken directly to the feedback page
+                </div>
+
+                <button class="btn btn-primary" onclick="downloadQRCode()">
+                    <i class="fas fa-download"></i> Download QR Code
+                </button>
+
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="showScreen('placeScreen')">
+                    <i class="fas fa-arrow-right"></i> Go to Place Selection
+                </button>
+            </div>
+
+            <!-- ===== Screen 2: Place Selection ===== -->
+            <div id="placeScreen" class="screen">
+                <h2 style="color: var(--secondary); margin-bottom: 20px;">Browse Places</h2>
+                
+                <div class="search-bar">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search places..."
+                        oninput="filterPlaces()"
+                    >
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <div class="places-list" id="placesList"></div>
+
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;" onclick="showScreen('qrScreen')">
+                    <i class="fas fa-arrow-left"></i> Back to QR Code
+                </button>
+            </div>
+
+            <!-- ===== Screen 3: Feedback Form ===== -->
+            <div id="feedbackScreen" class="screen">
+                <div class="place-header">
+                    <h2 id="selectedPlaceName"></h2>
+                    <div class="rating-summary" id="ratingsSummary"></div>
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle"></i> Thank you! Your feedback has been submitted.
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+
+                <form onsubmit="submitFeedback(event)">
+                    <!-- Star Rating -->
+                    <div class="form-group">
+                        <label>Your Rating:</label>
+                        <div class="star-rating" id="starRating">
+                            <span class="star" data-rating="1">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="5">★</span>
+                        </div>
+                    </div>
+
+                    <!-- Review Text -->
+                    <div class="form-group">
+                        <label>Your Review (Optional):</label>
+                        <textarea 
+                            id="reviewText" 
+                            placeholder="Share your experience... (max 500 characters)"
+                            maxlength="500"
+                            oninput="updateCharCount()"
+                        ></textarea>
+                        <div class="char-count"><span id="charCount">0</span>/500</div>
+                    </div>
+
+                    <!-- Anonymous Option -->
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="anonymousCheck">
+                            <label for="anonymousCheck">Submit Anonymously</label>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Feedback
+                        </button>
+                    </div>
+                </form>
+
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="showScreen('placeScreen')">
+                    <i class="fas fa-arrow-left"></i> Back to Places
+                </button>
+            </div>
+
+            <!-- ===== Screen 4: Reviews List ===== -->
+            <div id="reviewsScreen" class="screen">
+                <h2 style="color: var(--secondary); margin-bottom: 20px;">Reviews</h2>
+                <div id="selectedPlaceReviews" class="place-header" style="margin-bottom: 20px;"></div>
+                <div id="reviewsList" class="reviews-list"></div>
+
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;" onclick="showScreen('feedbackScreen')">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-check-circle"></i></h3>
+            <h3>Thank You!</h3>
+            <p>Your feedback helps other tourists.</p>
+            <button class="btn btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
+
+    <script>
+        // ===== APPLICATION STATE =====
+        const AppState = {
+            selectedPlaceId: null,
+            userRating: 0,
+            places: [
+                {
+                    id: 'mosque-001',
+                    name: 'Al-Masjid Al-Nabawi (Prophet\'s Mosque)',
+                    description: 'The holiest mosque in Islam after Al-Masjid Al-Haram',
+                    category: 'Mosque',
+                    averageRating: 4.8,
+                    reviewCount: 245
+                },
+                {
+                    id: 'museum-001',
+                    name: 'Medina Museum',
+                    description: 'Explore Islamic history and culture',
+                    category: 'Museum',
+                    averageRating: 4.5,
+                    reviewCount: 128
+                },
+                {
+                    id: 'garden-001',
+                    name: 'Al-Ula Botanical Garden',
+                    description: 'Beautiful gardens with traditional plants',
+                    category: 'Garden',
+                    averageRating: 4.6,
+                    reviewCount: 89
+                },
+                {
+                    id: 'market-001',
+                    name: 'Al-Manara Market',
+                    description: 'Traditional souk with local crafts and goods',
+                    category: 'Market',
+                    averageRating: 4.3,
+                    reviewCount: 167
+                },
+                {
+                    id: 'restaurant-001',
+                    name: 'Al-Nakheel Restaurant',
+                    description: 'Traditional Saudi cuisine with modern touch',
+                    category: 'Restaurant',
+                    averageRating: 4.7,
+                    reviewCount: 342
+                },
+                {
+                    id: 'park-001',
+                    name: 'Prince Faisal Park',
+                    description: 'Urban park with recreational facilities',
+                    category: 'Park',
+                    averageRating: 4.4,
+                    reviewCount: 95
+                }
+            ],
+            feedback: [] // In production, this would be stored in a database
+        };
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupStarRating();
+            loadPlacesFromURL();
+        });
+
+        function initializeApp() {
+            populatePlaceSelects();
+            renderPlacesList();
+        }
+
+        function populatePlaceSelects() {
+            const qrSelect = document.getElementById('qrPlaceSelect');
+            AppState.places.forEach(place => {
+                const option = document.createElement('option');
+                option.value = place.id;
+                option.textContent = place.name;
+                qrSelect.appendChild(option);
+            });
+        }
+
+        // ===== QR CODE GENERATION =====
+        document.getElementById('qrPlaceSelect').addEventListener('change', function() {
+            if (this.value) {
+                generateQRCode(this.value);
+            }
+        });
+
+        function generateQRCode(placeId) {
+            const place = AppState.places.find(p => p.id === placeId);
+            if (!place) return;
+
+            // Clear previous QR code
+            const container = document.getElementById('qrCode');
+            container.innerHTML = '';
+
+            // Generate QR code URL pointing to this page with place parameter
+            const qrURL = `${window.location.origin}${window.location.pathname}?place=${placeId}`;
+
+            // Generate QR code
+            new QRCode(container, {
+                text: qrURL,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Store for download
+            AppState.selectedPlaceId = placeId;
+        }
+
+        function downloadQRCode() {
+            if (!AppState.selectedPlaceId) {
+                alert('Please select a place first');
+                return;
+            }
+
+            const place = AppState.places.find(p => p.id === AppState.selectedPlaceId);
+            const canvas = document.querySelector('#qrCode canvas');
+            
+            if (!canvas) {
+                alert('Please generate a QR code first');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = `${place.name.replace(/\s+/g, '_')}_QR.png`;
+            link.click();
+        }
+
+        // ===== PLACE SELECTION =====
+        function renderPlacesList() {
+            const placesList = document.getElementById('placesList');
+            placesList.innerHTML = '';
+
+            AppState.places.forEach(place => {
+                const placeItem = document.createElement('div');
+                placeItem.className = 'place-item';
+                placeItem.innerHTML = `
+                    <div class="place-name">${place.name}</div>
+                    <div class="place-desc">${place.description}</div>
+                    <div class="place-rating">
+                        <i class="fas fa-star"></i> ${place.averageRating} (${place.reviewCount} reviews)
+                    </div>
+                `;
+                placeItem.onclick = () => selectPlace(place.id);
+                placesList.appendChild(placeItem);
+            });
+        }
+
+        function filterPlaces() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const placeItems = document.querySelectorAll('.place-item');
+
+            placeItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        function selectPlace(placeId) {
+            AppState.selectedPlaceId = placeId;
+            loadPlaceDetails(placeId);
+            showScreen('feedbackScreen');
+        }
+
+        function loadPlaceDetails(placeId) {
+            const place = AppState.places.find(p => p.id === placeId);
+            if (!place) return;
+
+            document.getElementById('selectedPlaceName').textContent = place.name;
+            document.getElementById('ratingsSummary').innerHTML = `
+                <i class="fas fa-star"></i> ${place.averageRating} average rating (${place.reviewCount} reviews)
+            `;
+
+            // Load reviews for this place
+            loadReviewsForPlace(placeId);
+        }
+
+        // ===== FEEDBACK SUBMISSION =====
+        function setupStarRating() {
+            document.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.dataset.rating;
+                    AppState.userRating = rating;
+                    updateStarDisplay(rating);
+                });
+
+                star.addEventListener('mouseover', function() {
+                    const rating = this.dataset.rating;
+                    updateStarDisplay(rating);
+                });
+            });
+
+            document.getElementById('starRating').addEventListener('mouseleave', function() {
+                updateStarDisplay(AppState.userRating);
+            });
+        }
+
+        function updateStarDisplay(rating) {
+            document.querySelectorAll('.star').forEach(star => {
+                if (star.dataset.rating <= rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('reviewText').value;
+            document.getElementById('charCount').textContent = text.length;
+        }
+
+        function submitFeedback(event) {
+            event.preventDefault();
+
+            if (!AppState.userRating) {
+                showError('Please select a rating');
+                return;
+            }
+
+            const feedback = {
+                id: 'feedback-' + Date.now(),
+                placeId: AppState.selectedPlaceId,
+                rating: AppState.userRating,
+                reviewText: document.getElementById('reviewText').value,
+                timestamp: new Date().toISOString(),
+                anonymous: document.getElementById('anonymousCheck').checked,
+                userId: document.getElementById('anonymousCheck').checked ? null : 'user-' + Math.random().toString(36).substr(2, 9)
+            };
+
+            // Store feedback (in production, send to backend)
+            AppState.feedback.push(feedback);
+            
+            // Update place rating
+            updatePlaceRating(feedback.placeId);
+
+            // Show success message
+            showSuccessModal();
+
+            // Reset form
+            document.querySelector('form').reset();
+            AppState.userRating = 0;
+            updateStarDisplay(0);
+            updateCharCount();
+        }
+
+        function updatePlaceRating(placeId) {
+            const placeFeedback = AppState.feedback.filter(f => f.placeId === placeId);
+            const avgRating = placeFeedback.reduce((sum, f) => sum + f.rating, 0) / placeFeedback.length;
+
+            const place = AppState.places.find(p => p.id === placeId);
+            place.averageRating = Math.round(avgRating * 10) / 10;
+            place.reviewCount = placeFeedback.length;
+
+            // Update display
+            loadPlaceDetails(placeId);
+        }
+
+        // ===== REVIEWS DISPLAY =====
+        function loadReviewsForPlace(placeId) {
+            const reviews = AppState.feedback.filter(f => f.placeId === placeId)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const reviewsContainer = document.querySelector('.place-header');
+            const reviewsList = document.getElementById('reviewsList');
+            reviewsList.innerHTML = '';
+
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = '<p style="color: var(--secondary); text-align: center;">No reviews yet. Be the first!</p>';
+                return;
+            }
+
+            reviews.forEach(review => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+                
+                const date = new Date(review.timestamp).toLocaleDateString();
+                const author = review.anonymous ? 'Anonymous' : 'Tourist';
+
+                reviewItem.innerHTML = `
+                    <div class="review-header">
+                        <div class="review-rating">
+                            ${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}
+                        </div>
+                        <div class="review-date">${date}</div>
+                    </div>
+                    ${review.reviewText ? `<div class="review-text">${review.reviewText}</div>` : ''}
+                    <div style="margin-top: 8px; font-size: 12px; color: var(--secondary); opacity: 0.6;">by ${author}</div>
+                `;
+
+                reviewsList.appendChild(reviewItem);
+            });
+        }
+
+        // ===== NAVIGATION =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+            setTimeout(() => errorMsg.classList.remove('show'), 3000);
+        }
+
+        function showSuccessModal() {
+            document.getElementById('successModal').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('successModal').classList.remove('show');
+                showScreen('placeScreen');
+            }, 2000);
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        // ===== CHECK URL FOR PLACE PARAMETER =====
+        function loadPlaceFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const placeId = params.get('place');
+
+            if (placeId) {
+                const place = AppState.places.find(p => p.id === placeId);
+                if (place) {
+                    selectPlace(placeId);
+                }
+            }
+        }
+
+        function loadPlacesFromURL() {
+            // Check if accessed via QR code with place parameter
+            loadPlaceFromURL();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina Tourist Feedback & Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .qr-section {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 20px auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #qrcode {
+            width: 300px;
+            height: 300px;
+        }
+
+        .qr-url {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 0.9em;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .place-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 5px solid #667eea;
+        }
+
+        .place-item:hover {
+            background: #e8eaf6;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .place-item.selected {
+            background: #667eea;
+            color: white;
+            border-left-color: #764ba2;
+        }
+
+        .place-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .place-desc {
+            font-size: 0.95em;
+            opacity: 0.8;
+        }
+
+        .feedback-section {
+            grid-column: 1 / -1;
+        }
+
+        .feedback-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .star {
+            font-size: 2em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .star:hover,
+        .star.active {
+            transform: scale(1.2);
+            color: #ffc107;
+        }
+
+        .ai-insights {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .ai-insights h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .insight-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            #qrcode {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕌 Medina Tourist Feedback System</h1>
+            <p>Share your experience and help improve Medina tourism</p>
+        </div>
+
+        <div class="main-content">
+            <!-- QR Code Section -->
+            <div class="card qr-section">
+                <h2>📱 QR Code for All Places</h2>
+                <p style="margin: 15px 0; color: #666;">Print this QR code and stick it in tourist sites throughout Medina. One code for all locations!</p>
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                </div>
+                <div class="qr-url" id="qrUrl"></div>
+                <button class="btn" onclick="downloadQR()">Download QR Code</button>
+                <button class="btn btn-secondary" onclick="printQR()">Print QR Code</button>
+            </div>
+
+            <!-- Places Selection -->
+            <div class="card">
+                <h2>📍 Select Place You Visited</h2>
+                <div class="places-grid" id="placesGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback & Analytics -->
+        <div class="card feedback-section">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('feedback')">📝 Share Feedback</button>
+                <button class="tab-btn" onclick="switchTab('analytics')">📊 Analytics & Insights</button>
+                <button class="tab-btn" onclick="switchTab('places')">🗺️ Place Details</button>
+            </div>
+
+            <!-- Feedback Tab -->
+            <div id="feedback" class="tab-content active">
+                <div class="feedback-form">
+                    <div id="message" style="display:none;"></div>
+
+                    <div class="form-group">
+                        <label>Visitor Name</label>
+                        <input type="text" id="visitorName" placeholder="Enter your name">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email (optional)</label>
+                        <input type="email" id="visitorEmail" placeholder="Enter your email">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rating</label>
+                        <div class="rating-group">
+                            <span class="star" onclick="setRating(1)">⭐</span>
+                            <span class="star" onclick="setRating(2)">⭐</span>
+                            <span class="star" onclick="setRating(3)">⭐</span>
+                            <span class="star" onclick="setRating(4)">⭐</span>
+                            <span class="star" onclick="setRating(5)">⭐</span>
+                            <span style="margin-left: 15px; color: #667eea; font-weight: bold;" id="ratingText">0/5</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Feedback</label>
+                        <textarea id="feedbackText" placeholder="Tell us about your experience at this place. What did you like? What could be improved?" maxlength="1000"></textarea>
+                        <small style="color: #999; margin-top: 5px;">Max 1000 characters</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What did you enjoy most?</label>
+                        <select id="enjoymentAspect">
+                            <option value="">Select an aspect</option>
+                            <option value="historical">Historical Significance</option>
+                            <option value="architecture">Architecture & Design</option>
+                            <option value="peace">Peace & Spirituality</option>
+                            <option value="cleanliness">Cleanliness & Maintenance</option>
+                            <option value="facilities">Facilities & Services</option>
+                            <option value="crowds">Crowd Management</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Suggestions for improvement</label>
+                        <textarea id="suggestions" placeholder="How can we improve this place?" maxlength="500"></textarea>
+                    </div>
+
+                    <button class="btn" onclick="submitFeedback()" style="width: 100%; padding: 15px; font-size: 1.1em;">✅ Submit Feedback</button>
+                </div>
+
+                <!-- AI Analysis of current feedback -->
+                <div id="aiAnalysisContainer" style="display:none;"></div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <h3>📊 Community Insights & Analytics</h3>
+                <div id="analyticsContent">
+                    <div class="loading">
+                        <p>Select a place to view analytics...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Places Tab -->
+            <div id="places" class="tab-content">
+                <h3>🗺️ Medina Places Information</h3>
+                <div id="placesContent"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🌟 Help us make Medina tourism even better! Your feedback is valuable. 🌟</p>
+            <p>© 2025 Medina Tourist AI System</p>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive list of Medina places
+        const medinaMedPlaces = [
+            {
+                id: 1,
+                name: "Masjid al-Nabawi (Prophet's Mosque)",
+                shortDesc: "The holiest mosque in Islam, containing the tomb of Prophet Muhammad",
+                fullDesc: "Located in the heart of Medina, Masjid al-Nabawi is one of the most important mosques in Islam. It was established by Prophet Muhammad himself and is the second holiest mosque in the world. The mosque features stunning green and gold domes, beautiful Islamic architecture, and can accommodate over 1.5 million worshippers. The al-Rawdah al-Sharif, the chamber containing the Prophet's tomb, is one of the most sacred sites in Islam.",
+                category: "Religious",
+                yearBuilt: 622,
+                area: "98,500 sqm",
+                capacity: "1,500,000",
+                bestTime: "Early morning or Fajr time",
+                tips: ["Dress modestly", "Remove shoes before entering", "Respect prayer times", "Arrive early for better experience"]
+            },
+            {
+                id: 2,
+                name: "Quba Mosque",
+                shortDesc: "The first mosque built in Islamic history",
+                fullDesc: "Quba Mosque, located in the southern part of Medina, is the first mosque ever constructed in Islamic history. It was built by Prophet Muhammad and his companions upon their arrival in Medina. The mosque holds great spiritual significance and is beautifully renovated with modern amenities while maintaining its historical charm. Worshipping here is said to be equivalent to completing an 'Umrah (pilgrimage).",
+                category: "Religious",
+                yearBuilt: 622,
+                area: "6,800 sqm",
+                capacity: "24,000",
+                bestTime: "Sunset time for best experience",
+                tips: ["Visit after Dhuhr prayer", "Walk around the historic area", "Reflect on Islamic history", "Bring water"]
+            },
+            {
+                id: 3,
+                name: "Mount Uhud",
+                shortDesc: "Historic mountain site of the Battle of Uhud",
+                fullDesc: "Mount Uhud is a significant historical site where the Battle of Uhud took place in 625 CE. This 3 km long mountain holds tremendous importance in Islamic history as the site where many companions of Prophet Muhammad were martyred. The mountain offers a peaceful environment for reflection and study of Islamic military history. The cemetery at Uhud's base contains the graves of over 70 companions.",
+                category: "Historical",
+                yearBuilt: "625 CE",
+                area: "Historic site",
+                capacity: "Open",
+                bestTime: "Early morning or late afternoon",
+                tips: ["Wear comfortable walking shoes", "Bring sun protection", "Learn about the battle history", "Visit the cemetery with respect"]
+            },
+            {
+                id: 4,
+                name: "Masjid al-Qiblatain (Two Qiblas Mosque)",
+                shortDesc: "The mosque where the Qibla direction was changed",
+                fullDesc: "This mosque is unique because it contains two mihrabs (prayer niches), representing the two directions of prayer. During Prophet Muhammad's time at this mosque, the Qibla was changed from Jerusalem to Mecca. The mosque has two prayer areas - one facing Jerusalem and one facing Mecca. It's a remarkable example of Islamic history and architecture.",
+                category: "Religious",
+                yearBuilt: 623,
+                area: "1,584 sqm",
+                capacity: "1,000",
+                bestTime: "Morning or mid-afternoon",
+                tips: ["Understand the historical significance", "Observe both mihrabs", "Ask guides for stories", "Maintain silence and respect"]
+            },
+            {
+                id: 5,
+                name: "Badr Battle Site",
+                shortDesc: "Location of the first major Islamic military victory",
+                fullDesc: "About 260 km from Medina, the Badr valley is historically significant as the site of the first major battle between the Muslims and Quraysh. This battle took place in 624 CE and resulted in an Islamic victory despite being outnumbered. The site offers insights into early Islamic military strategy and the determination of the early Muslim community.",
+                category: "Historical",
+                yearBuilt: "624 CE",
+                area: "Historic valley",
+                capacity: "Open",
+                bestTime: "Morning hours",
+                tips: ["It's a day trip from Medina", "Bring water and sun protection", "Read about the battle beforehand", "Guided tours available"]
+            },
+            {
+                id: 6,
+                name: "Islamic University of Medina",
+                shortDesc: "Premier institution for Islamic studies",
+                fullDesc: "The Islamic University of Medina is one of the most prestigious Islamic educational institutions in the world. Founded in 1961, it has educated thousands of Islamic scholars. While access is limited to students and visitors during visiting hours, its library contains invaluable Islamic manuscripts and texts. The campus reflects beautiful Islamic architecture.",
+                category: "Educational",
+                yearBuilt: 1961,
+                area: "Large campus",
+                capacity: "5,000+ students",
+                bestTime: "Visiting hours: 8 AM - 3 PM",
+                tips: ["Check visiting hours first", "Book in advance", "Dress modestly", "Join a guided tour if possible"]
+            },
+            {
+                id: 7,
+                name: "Masjid Abu Bakr As-Siddiq",
+                shortDesc: "Historic mosque named after the first Caliph",
+                fullDesc: "This mosque holds the grave of Abu Bakr As-Siddiq, the first Caliph of Islam and one of Prophet Muhammad's closest companions. The mosque is an important historical site and features traditional Islamic architecture. Abu Bakr was instrumental in spreading Islam and maintaining the Ummah after Prophet Muhammad's death.",
+                category: "Religious",
+                yearBuilt: "632 CE",
+                area: "Small historic mosque",
+                capacity: "200-300",
+                bestTime: "Early morning",
+                tips: ["Be respectful", "Learn about Abu Bakr's legacy", "Maintain silence", "Visit during prayer times"]
+            },
+            {
+                id: 8,
+                name: "Masjid Umar (Mosque of Umar)",
+                shortDesc: "Historic mosque associated with Umar ibn al-Khattab",
+                fullDesc: "This mosque is remembered for its association with Umar ibn al-Khattab, one of the most important figures in Islamic history and the second Caliph. The mosque features historic Islamic architecture and is located in an important area of Medina with centuries of Islamic heritage.",
+                category: "Religious",
+                yearBuilt: "7th century",
+                area: "Historic structure",
+                capacity: "500+",
+                bestTime: "Morning or sunset",
+                tips: ["Study Islamic leadership history", "Appreciate architecture", "Pray here if possible", "Reflect on Islamic values"]
+            },
+            {
+                id: 9,
+                name: "Jannat al-Baqi (Baqi Cemetery)",
+                shortDesc: "One of the earliest Islamic cemeteries",
+                fullDesc: "Jannat al-Baqi is the cemetery where many companions and relatives of Prophet Muhammad are buried. It's one of the oldest Islamic cemeteries and holds immense historical and spiritual significance. The cemetery has been expanded and maintained, though many historical structures have been removed. It's a place of quiet reflection and Islamic heritage.",
+                category: "Religious/Historical",
+                yearBuilt: "622 CE onwards",
+                area: "Large cemetery",
+                capacity: "Open to visitors",
+                bestTime: "Early morning or late afternoon",
+                tips: ["Show respect", "Walk carefully", "Wear modest clothing", "Maintain silence"]
+            },
+            {
+                id: 10,
+                name: "Masjid al-Ghamama (Prayer Ground)",
+                shortDesc: "Historic prayer ground used by Prophet Muhammad",
+                fullDesc: "This is an open ground where Prophet Muhammad led prayers during rain celebrations and special occasions. The site represents Islamic tradition of open-air worship and community gathering. It's a peaceful place that reflects the simplicity of early Islamic worship.",
+                category: "Religious",
+                yearBuilt: "622 CE",
+                area: "Open ground",
+                capacity: "Variable",
+                bestTime: "Any time for reflection",
+                tips: ["Learn about Islamic traditions", "Appreciate open worship concept", "Peaceful for reflection", "Usually quiet"]
+            },
+            {
+                id: 11,
+                name: "Dar al-Madinah Museum",
+                shortDesc: "Museum showcasing Medina's Islamic heritage",
+                fullDesc: "The Dar al-Madinah Museum displays artifacts, manuscripts, and exhibitions related to Islamic history and Medina's significant role in it. The museum features interactive displays, historical documents, and educational programs about Prophet Muhammad and early Islamic civilization.",
+                category: "Educational/Museum",
+                yearBuilt: "Modern",
+                area: "Museum building",
+                capacity: "Open to public",
+                bestTime: "Morning 9 AM - Noon",
+                tips: ["Book tickets in advance", "Allow 2-3 hours", "Join guided tours", "Photography may be restricted"]
+            },
+            {
+                id: 12,
+                name: "Al-Madinah Museum",
+                shortDesc: "Comprehensive museum of Islamic and regional history",
+                fullDesc: "This state-of-the-art museum features comprehensive collections covering Islamic history, pre-Islamic Arabia, and the life of Prophet Muhammad. With modern exhibition techniques, interactive displays, and expert guides, it provides excellent context for understanding Medina and Islamic civilization.",
+                category: "Museum/Educational",
+                yearBuilt: "Recently renovated",
+                area: "Multiple floors",
+                capacity: "Open to public",
+                bestTime: "Morning or early evening",
+                tips: ["Allocate 3-4 hours", "Hire a guide", "Visit gift shop", "Comfortable shoes recommended"]
+            }
+        ];
+
+        let currentRating = 0;
+        let selectedPlace = null;
+        let allFeedback = JSON.parse(localStorage.getItem('medinafeedback')) || [];
+
+        // Initialize app
+        function init() {
+            generateQRCode();
+            displayPlaces();
+            updateAnalytics();
+            displayPlaceDetails();
+        }
+
+        // Generate QR Code
+        function generateQRCode() {
+            const baseURL = window.location.href.split('?')[0];
+            document.getElementById('qrUrl').textContent = baseURL;
+
+            // Clear previous QR code
+            document.getElementById('qrcode').innerHTML = '';
+
+            const qr = new QRCode(document.getElementById('qrcode'), {
+                text: baseURL,
+                width: 300,
+                height: 300,
+                colorDark: '#667eea',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // Display all places
+        function displayPlaces() {
+            const placesGrid = document.getElementById('placesGrid');
+            placesGrid.innerHTML = medinaMedPlaces.map(place => `
+                <div class="place-item ${selectedPlace?.id === place.id ? 'selected' : ''}" onclick="selectPlace(${place.id})">
+                    <div class="place-name">${place.name}</div>
+                    <div class="place-desc">${place.shortDesc}</div>
+                </div>
+            `).join('');
+        }
+
+        // Select a place
+        function selectPlace(placeId) {
+            selectedPlace = medinaMedPlaces.find(p => p.id === placeId);
+            displayPlaces();
+            updateAnalytics();
+            document.getElementById('feedback').click();
+            window.scrollTo({ top: document.querySelector('.card.feedback-section').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        // Set rating
+        function setRating(stars) {
+            currentRating = stars;
+            document.getElementById('ratingText').textContent = `${stars}/5`;
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < stars) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Submit feedback with AI analysis
+        async function submitFeedback() {
+            if (!selectedPlace) {
+                showMessage('Please select a place first', 'error');
+                return;
+            }
+
+            if (currentRating === 0) {
+                showMessage('Please provide a rating', 'error');
+                return;
+            }
+
+            const feedback = {
+                id: Date.now(),
+                placeId: selectedPlace.id,
+                placeName: selectedPlace.name,
+                visitorName: document.getElementById('visitorName').value || 'Anonymous',
+                email: document.getElementById('visitorEmail').value,
+                rating: currentRating,
+                feedback: document.getElementById('feedbackText').value,
+                aspect: document.getElementById('enjoymentAspect').value,
+                suggestions: document.getElementById('suggestions').value,
+                timestamp: new Date().toLocaleString(),
+                aiAnalysis: null
+            };
+
+            // AI Analysis of feedback
+            feedback.aiAnalysis = analyzeWithAI(feedback);
+
+            allFeedback.push(feedback);
+            localStorage.setItem('medinafeedback', JSON.stringify(allFeedback));
+
+            // Display AI insights
+            displayAIInsights(feedback.aiAnalysis);
+
+            showMessage('✅ Thank you! Your feedback has been submitted and analyzed by AI.', 'success');
+
+            // Reset form
+            setTimeout(() => {
+                document.getElementById('visitorName').value = '';
+                document.getElementById('visitorEmail').value = '';
+                document.getElementById('feedbackText').value = '';
+                document.getElementById('suggestions').value = '';
+                document.getElementById('enjoymentAspect').value = '';
+                currentRating = 0;
+                document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+                document.getElementById('ratingText').textContent = '0/5';
+                updateAnalytics();
+            }, 2000);
+        }
+
+        // AI-powered feedback analysis
+        function analyzeWithAI(feedback) {
+            const analysis = {
+                sentiment: detectSentiment(feedback.feedback),
+                keywords: extractKeywords(feedback.feedback),
+                concerns: detectConcerns(feedback.feedback),
+                suggestions: generateSuggestions(feedback),
+                improvementScore: calculateImprovementScore(feedback)
+            };
+            return analysis;
+        }
+
+        // Sentiment analysis
+        function detectSentiment(text) {
+            const positive = ['amazing', 'beautiful', 'wonderful', 'excellent', 'great', 'awesome', 'love', 'perfect', 'fantastic', 'incredible'];
+            const negative = ['bad', 'poor', 'terrible', 'awful', 'disappointing', 'ugly', 'dirty', 'crowded', 'rude'];
+            
+            const textLower = text.toLowerCase();
+            const positiveCount = positive.filter(word => textLower.includes(word)).length;
+            const negativeCount = negative.filter(word => textLower.includes(word)).length;
+
+            if (positiveCount > negativeCount) return 'Positive 😊';
+            if (negativeCount > positiveCount) return 'Negative 😟';
+            return 'Neutral 😐';
+        }
+
+        // Extract keywords
+        function extractKeywords(text) {
+            const keywords = ['peaceful', 'spiritual', 'beautiful', 'historic', 'crowded', 'clean', 'spacious', 'facilities', 'guide', 'helpful', 'experience'];
+            return keywords.filter(kw => text.toLowerCase().includes(kw));
+        }
+
+        // Detect concerns
+        function detectConcerns(text) {
+            const concerns = [];
+            const textLower = text.toLowerCase();
+
+            if (textLower.includes('crowd') || textLower.includes('congested')) concerns.push('Crowd Management');
+            if (textLower.includes('clean') || textLower.includes('dirty')) concerns.push('Cleanliness');
+            if (textLower.includes('facilities') || textLower.includes('bathroom')) concerns.push('Facilities');
+            if (textLower.includes('guide') || textLower.includes('information')) concerns.push('Information/Guidance');
+            if (textLower.includes('expensive') || textLower.includes('price')) concerns.push('Pricing');
+
+            return concerns;
+        }
+
+        // Generate AI suggestions
+        function generateSuggestions(feedback) {
+            const suggestions = [];
+
+            if (feedback.rating <= 2) {
+                suggestions.push('Consider visiting during off-peak hours');
+                suggestions.push('Hire a professional guide for better experience');
+            }
+
+            if (feedback.suggestions) {
+                suggestions.push('Your suggestion has been forwarded to authorities');
+            }
+
+            if (feedback.aspect === 'crowds') {
+                suggestions.push('Best times to visit: Early morning (6-8 AM) or late evening (7-9 PM)');
+            }
+
+            if (feedback.aspect === 'facilities') {
+                suggestions.push('Facilities are being continuously improved');
+            }
+
+            suggestions.push('Thank you for helping improve Medina tourism!');
+
+            return suggestions;
+        }
+
+        // Calculate improvement score
+        function calculateImprovementScore(feedback) {
+            let score = 0;
+            if (feedback.suggestions) score += 40;
+            if (feedback.feedback.length > 50) score += 30;
+            if (feedback.aspect) score += 30;
+            return Math.min(score, 100);
+        }
+
+        // Display AI insights
+        function displayAIInsights(analysis) {
+            const container = document.getElementById('aiAnalysisContainer');
+            container.innerHTML = `
+                <div class="ai-insights">
+                    <h3>🤖 AI Analysis of Your Feedback</h3>
+                    <div class="insight-item"><strong>Sentiment:</strong> ${analysis.sentiment}</div>
+                    ${analysis.keywords.length > 0 ? `<div class="insight-item"><strong>Key Themes:</strong> ${analysis.keywords.join(', ')}</div>` : ''}
+                    ${analysis.concerns.length > 0 ? `<div class="insight-item"><strong>Concerns Detected:</strong> ${analysis.concerns.join(', ')}</div>` : ''}
+                    ${analysis.suggestions.map(s => `<div class="insight-item">💡 ${s}</div>`).join('')}
+                    <div class="insight-item"><strong>Feedback Value Score:</strong> ${analysis.improvementScore}/100</div>
+                </div>
+            `;
+            container.style.display = 'block';
+        }
+
+        // Update analytics
+        function updateAnalytics() {
+            const analyticsContent = document.getElementById('analyticsContent');
+            
+            if (!selectedPlace) {
+                analyticsContent.innerHTML = '<div class="loading"><p>Select a place to view detailed analytics...</p></div>';
+                return;
+            }
+
+            const placeFeedback = allFeedback.filter(f => f.placeId === selectedPlace.id);
+            
+            if (placeFeedback.length === 0) {
+                analyticsContent.innerHTML = `
+                    <p style="text-align: center; color: #999; padding: 20px;">
+                        No feedback yet for <strong>${selectedPlace.name}</strong>. Be the first to share your experience!
+                    </p>
+                `;
+                return;
+            }
+
+            const avgRating = (placeFeedback.reduce((sum, f) => sum + f.rating, 0) / placeFeedback.length).toFixed(1);
+            const totalRatings = placeFeedback.length;
+            const sentimentCount = {};
+            let totalConcerns = [];
+            let totalKeywords = [];
+
+            placeFeedback.forEach(f => {
+                if (f.aiAnalysis) {
+                    sentimentCount[f.aiAnalysis.sentiment] = (sentimentCount[f.aiAnalysis.sentiment] || 0) + 1;
+                    totalConcerns.push(...f.aiAnalysis.concerns);
+                    totalKeywords.push(...f.aiAnalysis.keywords);
+                }
+            });
+
+            // Count occurrences
+            const topConcerns = {};
+            totalConcerns.forEach(c => topConcerns[c] = (topConcerns[c] || 0) + 1);
+            const sortedConcerns = Object.entries(topConcerns).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+            const topKeywords = {};
+            totalKeywords.forEach(k => topKeywords[k] = (topKeywords[k] || 0) + 1);
+            const sortedKeywords = Object.entries(topKeywords).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            analyticsContent.innerHTML = `
+                <h4 style="margin: 20px 0; color: #667eea;">📈 ${selectedPlace.name}</h4>
+                
+                <div class="statistics">
+                    <div class="stat-card">
+                        <div class="stat-number">${avgRating}</div>
+                        <div class="stat-label">Average Rating</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${totalRatings}</div>
+                        <div class="stat-label">Total Feedback</div>
+                    </div>
+                    ${Object.entries(sentimentCount).map(([sentiment, count]) => `
+                        <div class="stat-card">
+                            <div class="stat-number">${count}</div>
+                            <div class="stat-label">${sentiment}</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                ${sortedConcerns.length > 0 ? `
+                    <h4 style="margin-top: 25px; margin-bottom: 15px; color: #667eea;">🔍 Top Concerns Mentioned</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        ${sortedConcerns.map(([concern, count]) => `
+                            <div style="background: #fee; padding: 8px 15px; border-radius: 20px; color: #c33;">
+                                ${concern} (${count})
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                ${sortedKeywords.length > 0 ? `
+                    <h4 style="margin-top: 25px; margin-bottom: 15px; color: #667eea;">⭐ Most Appreciated Aspects</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        ${sortedKeywords.map(([keyword, count]) => `
+                            <div style="background: #efe; padding: 8px 15px; border-radius: 20px; color: #3c3;">
+                                ${keyword} (${count})
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                <h4 style="margin-top: 25px; margin-bottom: 15px; color: #667eea;">💬 Recent Feedback</h4>
+                <div>
+                    ${placeFeedback.slice(-3).map(f => `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                            <strong>${f.visitorName}</strong> - ⭐ ${f.rating}/5
+                            <p style="margin: 10px 0; color: #666;">${f.feedback.substring(0, 150)}...</p>
+                            <small style="color: #999;">${f.timestamp}</small>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Display place details
+        function displayPlaceDetails() {
+            const placesContent = document.getElementById('placesContent');
+            if (!selectedPlace) {
+                placesContent.innerHTML = '<p style="text-align: center; color: #999;">Select a place to view detailed information</p>';
+                return;
+            }
+
+            placesContent.innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">${selectedPlace.name}</h3>
+                    
+                    <p style="line-height: 1.6; margin-bottom: 20px; color: #333;">${selectedPlace.fullDesc}</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">📅 Historical Period</strong>
+                            <p>${selectedPlace.yearBuilt}</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">📍 Category</strong>
+                            <p>${selectedPlace.category}</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">📏 Area</strong>
+                            <p>${selectedPlace.area}</p>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #667eea;">👥 Capacity</strong>
+                            <p>${selectedPlace.capacity}</p>
+                        </div>
+                    </div>
+
+                    <h4 style="color: #667eea; margin-bottom: 10px;">⏰ Best Time to Visit</h4>
+                    <p style="margin-bottom: 20px; color: #333;">${selectedPlace.bestTime}</p>
+
+                    <h4 style="color: #667eea; margin-bottom: 10px;">💡 Visitor Tips</h4>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        ${selectedPlace.tips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'analytics') updateAnalytics();
+            if (tabName === 'places') displayPlaceDetails();
+        }
+
+        // Show messages
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => messageDiv.style.display = 'none', 4000);
+        }
+
+        // Download QR code
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'medina-feedback-qr.png';
+                link.click();
+            }
+        }
+
+        // Print QR code
+        function printQR() {
+            const printWindow = window.open('', '_blank');
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Medina Tourist Feedback QR Code</title>
+                        <style>
+                            body { text-align: center; padding: 20px; font-family: Arial; }
+                            h1 { color: #667eea; }
+                            img { max-width: 400px; margin: 20px 0; }
+                            p { color: #666; font-size: 14px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Medina Tourist Feedback System</h1>
+                        <p>Scan this QR code to share your feedback about Medina places</p>
+                        <img src="${canvas.toDataURL('image/png')}" />
+                        <p>🌟 Help us improve tourism in Medina! 🌟</p>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

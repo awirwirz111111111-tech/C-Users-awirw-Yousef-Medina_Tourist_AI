@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina Feedback - QR Code</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .qr-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 3px dashed #667eea;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .url-display {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 25px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #333;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+            text-align: left;
+            border-left: 4px solid #ffc107;
+        }
+
+        .instructions h3 {
+            color: #ff9800;
+            margin-bottom: 12px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-3px);
+        }
+
+        .success-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #c3e6cb;
+            display: none;
+        }
+
+        .success-box.show {
+            display: block;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+            }
+
+            .buttons, .instructions, .url-display {
+                display: none;
+            }
+
+            h1, .subtitle {
+                color: black;
+            }
+
+            .qr-box {
+                border: 2px solid black;
+                padding: 30px;
+            }
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕌 Medina Tourist Feedback</h1>
+        <p class="subtitle">
+            Scan this QR code with your phone camera to share your feedback about Medina tourist sites
+        </p>
+
+        <div class="qr-box">
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="url-display" id="urlDisplay"></div>
+
+        <div class="instructions">
+            <h3>📸 How to Use:</h3>
+            <ol>
+                <li>Open your phone camera</li>
+                <li>Point it at this QR code</li>
+                <li>A notification will appear</li>
+                <li>Click the notification to open the feedback form</li>
+                <li>Select a place, rate it, and share your feedback!</li>
+            </ol>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" onclick="downloadQR()">📥 Download QR Code</button>
+            <button class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+            <button class="btn-secondary" onclick="copyURL()">📋 Copy URL</button>
+        </div>
+
+        <div class="success-box" id="successBox"></div>
+
+        <div class="footer">
+            <p>✨ Thank you for helping improve Medina tourism! ✨</p>
+        </div>
+    </div>
+
+    <script>
+        // Generate the feedback URL using IP address instead of localhost
+        const ipAddress = '172.16.153.140';
+        const port = '8000';
+        const feedbackURL = `http://${ipAddress}:${port}/qr-feedback-improved.html`;
+        
+        // Display the URL
+        document.getElementById('urlDisplay').textContent = feedbackURL;
+
+        // Generate QR Code using reliable API
+        function generateQRCode() {
+            const qrcodeContainer = document.getElementById('qrcode');
+            
+            // Using a reliable QR code API
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(feedbackURL)}&color=667eea&bgcolor=ffffff`;
+            
+            const img = document.createElement('img');
+            img.src = qrApiUrl;
+            img.alt = 'QR Code';
+            img.style.width = '400px';
+            img.style.height = '400px';
+            img.style.borderRadius = '10px';
+            img.style.boxShadow = '0 5px 20px rgba(0,0,0,0.1)';
+            
+            qrcodeContainer.innerHTML = '';
+            qrcodeContainer.appendChild(img);
+        }
+        
+        // Generate on load
+        generateQRCode();
+        
+        // Fallback: Also try qrcode.js library
+        setTimeout(() => {
+            if (document.getElementById('qrcode').innerHTML.includes('img')) {
+                console.log('QR code generated via API');
+            }
+        }, 500);
+
+        function downloadQR() {
+            const img = document.querySelector('#qrcode img');
+            if (img) {
+                // Create a link to download the image directly
+                const link = document.createElement('a');
+                link.href = img.src;
+                link.download = 'medina-feedback-qr-code.png';
+                link.click();
+                showSuccess('✅ QR code downloaded!');
+            } else {
+                showSuccess('⏳ QR code is still loading, please try again...');
+            }
+        }
+
+        function copyURL() {
+            navigator.clipboard.writeText(feedbackURL).then(() => {
+                showSuccess('✅ URL copied to clipboard!');
+            });
+        }
+
+        function showSuccess(message) {
+            const box = document.getElementById('successBox');
+            box.textContent = message;
+            box.classList.add('show');
+            setTimeout(() => box.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>

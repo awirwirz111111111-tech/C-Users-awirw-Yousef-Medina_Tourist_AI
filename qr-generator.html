@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate QR Code for Printing</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .qr-display {
+            background: white;
+            padding: 20px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #qrcode {
+            display: inline-block;
+        }
+
+        .qr-url {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 6px;
+            word-break: break-all;
+            font-size: 0.85em;
+            font-family: monospace;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #764ba2;
+        }
+
+        .btn.secondary {
+            background: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background: #5a6268;
+        }
+
+        .instructions {
+            background: #fffacd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            line-height: 1.8;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .preview-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .preview-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .print-preview {
+            border: 1px solid #ddd;
+            padding: 40px;
+            background: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-preview h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .print-preview-qr {
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 20px;
+        }
+
+        .print-preview p {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .print-preview .note {
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .main-content, .section, .instructions, .btn, h1, .subtitle {
+                display: none;
+            }
+
+            .preview-section {
+                box-shadow: none;
+                margin: 0;
+            }
+
+            .print-preview {
+                border: none;
+                padding: 0;
+                break-inside: avoid;
+            }
+        }
+
+        .sizes-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .sizes-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .size-option {
+            margin-bottom: 10px;
+        }
+
+        .size-option label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .size-option input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .print-preview-qr {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕌 Medina Tourist Feedback - QR Code Generator</h1>
+        <p class="subtitle">Print and distribute these QR codes to tourist sites in Medina</p>
+
+        <div class="main-content">
+            <!-- QR Code Generation -->
+            <div class="section">
+                <h2>Generate QR Code</h2>
+                <div class="qr-display">
+                    <div id="qrcode"></div>
+                </div>
+                <div class="qr-url" id="qrUrl"></div>
+                <button class="btn" onclick="downloadQR()">📥 Download QR Code (PNG)</button>
+                <button class="btn secondary" onclick="copyToClipboard()">📋 Copy URL</button>
+            </div>
+
+            <!-- Instructions -->
+            <div class="section instructions">
+                <h3>📋 How to Use</h3>
+                <ol>
+                    <li><strong>Generate:</strong> QR code is generated automatically</li>
+                    <li><strong>Download:</strong> Click "Download QR Code" to get the image</li>
+                    <li><strong>Print:</strong> Print the QR code on sticker paper or regular paper</li>
+                    <li><strong>Distribute:</strong> Place in 12 major tourist sites across Medina</li>
+                    <li><strong>Tourists scan:</strong> They scan the QR code with their phone</li>
+                    <li><strong>Feedback:</strong> Website opens where they select place and give feedback</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Print Preview -->
+        <div class="preview-section">
+            <h2>🖨️ Print Preview</h2>
+            <button class="btn" onclick="window.print()">🖨️ Print This Page</button>
+            
+            <div class="print-preview" id="printPreview">
+                <h3>Medina Tourist Feedback System</h3>
+                <div class="print-preview-qr" id="qrcodePreview"></div>
+                <p><strong>Scan this QR code</strong></p>
+                <p>to share your experience and feedback</p>
+                <p class="note">Help us improve Medina tourism! 🌟</p>
+            </div>
+
+            <div class="sizes-section">
+                <h3>📏 Choose Print Size</h3>
+                <div class="size-option">
+                    <label>
+                        <input type="radio" name="size" value="small" onchange="updatePreviewSize()"> Small (10x10 cm) - For paper clips
+                    </label>
+                </div>
+                <div class="size-option">
+                    <label>
+                        <input type="radio" name="size" value="medium" checked onchange="updatePreviewSize()"> Medium (15x15 cm) - Standard
+                    </label>
+                </div>
+                <div class="size-option">
+                    <label>
+                        <input type="radio" name="size" value="large" onchange="updatePreviewSize()"> Large (20x20 cm) - Prominent placement
+                    </label>
+                </div>
+                <button class="btn" onclick="window.print()">🖨️ Print Selected Size</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get the URL of the feedback form
+        const baseURL = window.location.href.split('?')[0].replace('qr-generator.html', 'qr-feedback-simple.html');
+        
+        function init() {
+            document.getElementById('qrUrl').textContent = baseURL;
+            
+            // Generate main QR code
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), {
+                text: baseURL,
+                width: 300,
+                height: 300,
+                colorDark: '#667eea',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Generate preview QR code
+            document.getElementById('qrcodePreview').innerHTML = '';
+            new QRCode(document.getElementById('qrcodePreview'), {
+                text: baseURL,
+                width: 200,
+                height: 200,
+                colorDark: '#333',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function updatePreviewSize() {
+            const size = document.querySelector('input[name="size"]:checked').value;
+            const preview = document.getElementById('printPreview');
+            const sizeMap = {
+                'small': '200px',
+                'medium': '300px',
+                'large': '400px'
+            };
+            preview.style.width = sizeMap[size];
+            preview.style.marginLeft = 'auto';
+            preview.style.marginRight = 'auto';
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'medina-feedback-qr-code.png';
+                link.click();
+                alert('✅ QR Code downloaded! Print and distribute in Medina tourist sites.');
+            }
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(baseURL).then(() => {
+                alert('✅ URL copied to clipboard:\n' + baseURL);
+            });
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

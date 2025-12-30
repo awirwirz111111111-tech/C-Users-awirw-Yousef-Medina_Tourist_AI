@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina Tourist AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <span class="title-icon">📍</span>
+                    Medina Tourist AI
+                </h1>
+                <p class="app-subtitle">Identify historical landmarks in real-time</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- HTTPS / Tunnel Banner -->
+            <div id="httpsBanner" class="https-banner hidden">
+                <div class="https-left">
+                    <strong>Use HTTPS for camera on iOS:</strong>
+                    Paste your HTTPS tunnel URL (ngrok) below or follow instructions in README.
+                </div>
+                <div class="https-right">
+                    <input id="tunnelUrl" type="text" placeholder="https://xxxx.ngrok.io" />
+                    <button id="useTunnelBtn" class="btn">Open</button>
+                    <button id="copyNgrokBtn" class="btn">Copy ngrok Cmd</button>
+                </div>
+            </div>
+
+            <!-- Demo toggle -->
+            <div class="demo-toggle-bar">
+                <label class="demo-label">
+                    <input id="demoToggle" type="checkbox" />
+                    Enable Demo Mode (use sample data, no camera required)
+                </label>
+            </div>
+            <!-- Camera Section -->
+            <section class="camera-section">
+                <div class="video-container">
+                    <video id="cameraFeed" autoplay playsinline muted></video>
+                    <div class="video-overlay">
+                        <div class="focus-reticle"></div>
+                    </div>
+                    <div id="loadingIndicator" class="loading-indicator hidden">
+                        <div class="spinner"></div>
+                        <p id="loadingText">Initializing camera...</p>
+                    </div>
+                    <div id="errorBanner" class="error-banner hidden">
+                        <span id="errorText"></span>
+                        <button id="dismissError" class="dismiss-btn">✕</button>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button id="captureBtn" class="btn btn-primary" disabled>
+                        <span class="btn-icon">📸</span>
+                        Identify Place
+                    </button>
+                    <button id="resetBtn" class="btn btn-secondary" disabled>
+                        <span class="btn-icon">🔄</span>
+                        Reset
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <div id="resultCard" class="result-card hidden">
+                    <!-- Result Content -->
+                    <div class="result-header">
+                        <h2 id="placeName" class="place-name">Loading...</h2>
+                        <div class="confidence-badge">
+                            <span id="confidenceValue">0</span>%
+                        </div>
+                    </div>
+
+                    <div class="result-body">
+                        <div class="result-image">
+                            <img id="placeImage" src="" alt="Place image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22300%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2224%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3EImage not available%3C/text%3E%3C/svg%3E'">
+                        </div>
+
+                        <div class="result-info">
+                            <div class="info-group">
+                                <h3 class="info-label">Description</h3>
+                                <p id="placeDescription" class="info-text">Loading details...</p>
+                            </div>
+
+                            <div class="info-group">
+                                <h3 class="info-label">Historical Significance</h3>
+                                <p id="placeHistory" class="info-text">Loading history...</p>
+                            </div>
+
+                            <div class="info-group">
+                                <h3 class="info-label">Visiting Hours</h3>
+                                <p id="placeHours" class="info-text">Loading hours...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-footer">
+                        <a id="mapsLink" href="#" target="_blank" class="btn btn-maps">
+                            <span class="btn-icon">🗺️</span>
+                            View on Google Maps
+                        </a>
+                    </div>
+                </div>
+
+                <!-- No Result State -->
+                <div id="noResultCard" class="no-result-card hidden">
+                    <div class="no-result-icon">🤔</div>
+                    <h3>Place Not Recognized</h3>
+                    <p>Confidence level too low. This may not be a recognized Medina landmark or the image is unclear.</p>
+                    <small>Confidence threshold: 60%</small>
+                </div>
+
+                <!-- Initial State -->
+                <div id="initialState" class="initial-state">
+                    <div class="initial-icon">🕌</div>
+                    <h3>Ready to Explore</h3>
+                    <p>Point your camera at a Medina landmark and tap <strong>Identify Place</strong> to get started.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div id="modelStatus" class="status-item">
+                <span class="status-dot"></span>
+                <span id="modelStatusText">Loading AI model...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- TensorFlow.js Core Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0"></script>
+    
+    <!-- Teachable Machine Library (for custom-trained models) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/teachablemachine-image@0.8"></script>
+    
+    <!-- COCO-SSD Library (for object detection fallback) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+    
+    <!-- Application Script -->
+    <script src="script.js"></script>
+</body>
+</html>

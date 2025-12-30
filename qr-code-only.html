@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code - Medina Tourist</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .place-name {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .qr-wrapper {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 3px dashed #667eea;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .instructions {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: left;
+            border-left: 4px solid #ffc107;
+        }
+
+        .instructions h3 {
+            color: #ff9800;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .place-name {
+                font-size: 1.1em;
+            }
+
+            .qr-wrapper {
+                padding: 20px;
+            }
+
+            .logo {
+                font-size: 36px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .instructions {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">📍</div>
+        <h1>Medina Tourist</h1>
+        <div class="place-name" id="placeName">Loading...</div>
+        <p class="subtitle">Scan to Share Your Experience</p>
+        
+        <div class="qr-wrapper">
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="instructions">
+            <h3>📱 How to Scan:</h3>
+            <ol>
+                <li>Open your phone camera</li>
+                <li>Point it at the QR code</li>
+                <li>Tap the notification that appears</li>
+                <li>Share your feedback!</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // ⚙️ CONFIGURATION: Replace with your public hosting URL
+        // Examples:
+        // - GitHub Pages: 'https://yourusername.github.io/Medina_Tourist_AI'
+        // - Netlify: 'https://your-app-name.netlify.app'
+        // - Custom domain: 'https://yourwebsite.com'
+        const BASE_URL = 'https://yourusername.github.io/Medina_Tourist_AI';
+
+        // Get place ID from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const placeId = urlParams.get('place') || '1';
+
+        // Place information
+        const places = {
+            '1': 'Al-Masjid Al-Nabawi',
+            '2': 'Quba Mosque',
+            '3': 'Mount Uhud',
+            '4': 'Masjid al-Qiblatain',
+            '5': 'Badr Battle Site',
+            '6': 'Islamic University of Medina',
+            '7': 'Masjid Abu Bakr',
+            '8': 'Masjid Umar',
+            '9': 'Jannat al-Baqi',
+            '10': 'Masjid al-Ghamama',
+            '11': 'Dar al-Madinah Museum',
+            '12': 'Al-Madinah Museum',
+            '13': 'Seven Mosques',
+            '14': 'Masjid al-Jumu\'ah',
+            '15': 'Masjid Ali ibn Abi Talib',
+            '16': 'Al-Madina Date Market',
+            '17': 'King Fahd Quran Printing Complex',
+            '18': 'Saqifah Bani Sa\'idah',
+            '19': 'Masjid Bilal',
+            '20': 'Al-Noor Mall'
+        };
+
+        // Display place name
+        document.getElementById('placeName').textContent = places[placeId] || 'Tourist Location';
+
+        // Generate QR code that points to the mobile feedback page
+        const feedbackUrl = `${BASE_URL}/mobile-feedback.html?place=${placeId}`;
+        
+        // Create QR code with larger size for better scanning
+        new QRCode(document.getElementById('qrcode'), {
+            text: feedbackUrl,
+            width: 256,
+            height: 256,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        console.log('QR Code generated for:', feedbackUrl);
+    </script>
+</body>
+</html>

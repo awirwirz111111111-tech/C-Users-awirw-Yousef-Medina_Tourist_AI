@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina Feedback Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls button, .controls select {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            color: #666;
+            font-weight: bold;
+        }
+
+        .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .feedback-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .feedback-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .feedback-place {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .feedback-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .meta-item {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .rating {
+            font-size: 1.2em;
+            color: #ffc107;
+        }
+
+        .feedback-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #333;
+            border-left: 3px solid #667eea;
+        }
+
+        .feedback-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 60px 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .no-feedback-text {
+            color: #999;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-place {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-name {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-date {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls button, .controls select {
+                width: 100%;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                flex-direction: column;
+            }
+
+            .feedback-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .feedback-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .stat-card {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .export-formats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .info-text {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-info">
+                <div>
+                    <h1>📊 Medina Feedback Admin Dashboard</h1>
+                    <p class="info-text">View and manage all feedback from tourists visiting Medina sites</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="color: #667eea; font-weight: bold; font-size: 1.1em;">Last Updated: <span id="lastUpdate">Just now</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn" onclick="location.reload()">🔄 Refresh Data</button>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Filter by Place:</label>
+                    <select id="placeFilter" onchange="filterFeedback()">
+                        <option value="">All Places</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Rating:</label>
+                    <select id="ratingFilter" onchange="filterFeedback()">
+                        <option value="">All Ratings</option>
+                        <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                        <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                        <option value="3">⭐⭐⭐ 3 Stars</option>
+                        <option value="2">⭐⭐ 2 Stars</option>
+                        <option value="1">⭐ 1 Star</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-secondary" onclick="clearAllData()">🗑️ Clear All Data</button>
+            <button class="btn-secondary" onclick="exportData()">📥 Export as CSV</button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalFeedback">0</div>
+                <div class="stat-label">Total Feedback</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgRating">0.0</div>
+                <div class="stat-label">Average Rating</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topPlace">-</div>
+                <div class="stat-label">Most Visited Place</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="uniqueVisitors">0</div>
+                <div class="stat-label">Unique Visitors</div>
+            </div>
+        </div>
+
+        <!-- Feedback List -->
+        <div id="feedbackList" class="feedback-container"></div>
+    </div>
+
+    <script>
+        const places = {
+            1: "Masjid al-Nabawi",
+            2: "Quba Mosque",
+            3: "Mount Uhud",
+            4: "Masjid al-Qiblatain",
+            5: "Badr Battle Site",
+            6: "Islamic University",
+            7: "Masjid Abu Bakr",
+            8: "Masjid Umar",
+            9: "Jannat al-Baqi",
+            10: "Masjid al-Ghamama",
+            11: "Dar al-Madinah Museum",
+            12: "Al-Madinah Museum"
+        };
+
+        let allFeedback = [];
+
+        function init() {
+            loadFeedback();
+            populatePlaceFilter();
+            displayStats();
+            displayFeedback();
+            updateTimestamp();
+        }
+
+        function loadFeedback() {
+            allFeedback = JSON.parse(localStorage.getItem('medina_feedback')) || [];
+            // Sort by newest first
+            allFeedback.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+        }
+
+        function populatePlaceFilter() {
+            const placeFilter = document.getElementById('placeFilter');
+            const uniquePlaces = [...new Set(allFeedback.map(f => f.placeName))];
+            
+            uniquePlaces.forEach(place => {
+                const option = document.createElement('option');
+                option.value = place;
+                option.textContent = place;
+                placeFilter.appendChild(option);
+            });
+        }
+
+        function displayStats() {
+            document.getElementById('totalFeedback').textContent = allFeedback.length;
+
+            if (allFeedback.length === 0) {
+                document.getElementById('avgRating').textContent = '0.0';
+                document.getElementById('topPlace').textContent = '-';
+                document.getElementById('uniqueVisitors').textContent = '0';
+                return;
+            }
+
+            // Average rating
+            const avgRating = (allFeedback.reduce((sum, f) => sum + f.rating, 0) / allFeedback.length).toFixed(1);
+            document.getElementById('avgRating').textContent = avgRating;
+
+            // Most visited place
+            const placeCounts = {};
+            allFeedback.forEach(f => {
+                placeCounts[f.placeName] = (placeCounts[f.placeName] || 0) + 1;
+            });
+            const topPlace = Object.entries(placeCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('topPlace').textContent = topPlace ? topPlace[0].split(' ')[0] : '-';
+
+            // Unique visitors
+            const uniqueVisitors = new Set(allFeedback.map(f => f.name)).size;
+            document.getElementById('uniqueVisitors').textContent = uniqueVisitors;
+        }
+
+        function filterFeedback() {
+            displayFeedback();
+        }
+
+        function displayFeedback() {
+            const placeFilter = document.getElementById('placeFilter').value;
+            const ratingFilter = document.getElementById('ratingFilter').value;
+
+            let filtered = allFeedback;
+
+            if (placeFilter) {
+                filtered = filtered.filter(f => f.placeName === placeFilter);
+            }
+
+            if (ratingFilter) {
+                filtered = filtered.filter(f => f.rating == ratingFilter);
+            }
+
+            const feedbackList = document.getElementById('feedbackList');
+            
+            if (filtered.length === 0) {
+                feedbackList.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No Feedback Found</h2>
+                        <p>No feedback matches your filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            feedbackList.innerHTML = filtered.map((feedback, index) => `
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <span class="feedback-place">📍 ${feedback.placeName}</span>
+                        <div class="rating">${'⭐'.repeat(feedback.rating)}</div>
+                    </div>
+
+                    <div class="feedback-meta">
+                        <div class="meta-item">
+                            <span class="badge badge-name">👤 ${feedback.name}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="badge badge-date">📅 ${feedback.timestamp}</span>
+                        </div>
+                        ${feedback.email ? `<div class="meta-item"><span class="badge">✉️ ${feedback.email}</span></div>` : ''}
+                    </div>
+
+                    ${feedback.feedback ? `
+                        <div class="feedback-text">
+                            <strong>📝 Feedback:</strong><br>
+                            ${feedback.feedback}
+                        </div>
+                    ` : ''}
+
+                    <div class="feedback-footer">
+                        <span>Entry #${allFeedback.indexOf(feedback) + 1}</span>
+                        <span style="color: #667eea; font-weight: bold;">Rating: ${feedback.rating}/5</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportData() {
+            if (allFeedback.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            // Create CSV header
+            const headers = ['Date', 'Name', 'Email', 'Place', 'Rating', 'Feedback'];
+            const csvContent = [
+                headers.join(','),
+                ...allFeedback.map(f => [
+                    `"${f.timestamp}"`,
+                    `"${f.name}"`,
+                    `"${f.email || ''}"`,
+                    `"${f.placeName}"`,
+                    f.rating,
+                    `"${(f.feedback || '').replace(/"/g, '""')}"`
+                ].join(','))
+            ].join('\n');
+
+            // Download CSV
+            const link = document.createElement('a');
+            link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+            link.download = `medina-feedback-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Are you sure? This will delete ALL feedback data. This cannot be undone!')) {
+                if (confirm('Double check: DELETE ALL DATA?')) {
+                    localStorage.removeItem('medina_feedback');
+                    allFeedback = [];
+                    init();
+                    alert('✅ All data cleared');
+                }
+            }
+        }
+
+        // Refresh data every 5 seconds
+        setInterval(() => {
+            loadFeedback();
+            displayStats();
+            displayFeedback();
+            updateTimestamp();
+        }, 5000);
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Medina Tourist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+            color: #1a1a1a;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .instructions {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .place-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .place-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .place-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .place-card .place-id {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .places-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📍 QR Code Generator</h1>
+            <p>Generate QR codes for each tourist location</p>
+        </div>
+
+        <div class="content">
+            <div class="instructions">
+                <h3>How it works:</h3>
+                <ol>
+                    <li>Click "View QR Code" to see the QR code for a location</li>
+                    <li>The QR code page opens - you can display it on a screen or print it</li>
+                    <li>When tourists scan the QR code with their phones, they'll be taken to the feedback form</li>
+                    <li>They can rate and share their experience easily from their mobile device</li>
+                </ol>
+            </div>
+
+            <div class="places-grid" id="placesGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const places = [
+            { id: '1', name: 'Al-Masjid Al-Nabawi', icon: '🕌' },
+            { id: '2', name: 'Quba Mosque', icon: '🕌' },
+            { id: '3', name: 'Mount Uhud', icon: '⛰️' },
+            { id: '4', name: 'Masjid al-Qiblatain', icon: '🕌' },
+            { id: '5', name: 'Badr Battle Site', icon: '📍' },
+            { id: '6', name: 'Islamic University of Medina', icon: '🎓' },
+            { id: '7', name: 'Masjid Abu Bakr', icon: '🕌' },
+            { id: '8', name: 'Masjid Umar', icon: '🕌' },
+            { id: '9', name: 'Jannat al-Baqi', icon: '🌳' },
+            { id: '10', name: 'Masjid al-Ghamama', icon: '🕌' },
+            { id: '11', name: 'Dar al-Madinah Museum', icon: '🏛️' },
+            { id: '12', name: 'Al-Madinah Museum', icon: '🏛️' },
+            { id: '13', name: 'Seven Mosques', icon: '🕌' },
+            { id: '14', name: 'Masjid al-Jumu\'ah', icon: '🕌' },
+            { id: '15', name: 'Masjid Ali ibn Abi Talib', icon: '🕌' },
+            { id: '16', name: 'Al-Madina Date Market', icon: '🌴' },
+            { id: '17', name: 'King Fahd Glorious Quran Printing Complex', icon: '📖' },
+            { id: '18', name: 'Saqifah Bani Sa\'idah', icon: '📍' },
+            { id: '19', name: 'Masjid Bilal', icon: '🕌' },
+            { id: '20', name: 'Al-Noor Mall', icon: '🛍️' }
+        ];
+
+        const grid = document.getElementById('placesGrid');
+
+        places.forEach(place => {
+            const card = document.createElement('div');
+            card.className = 'place-card';
+            card.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 10px;">${place.icon}</div>
+                <h3>${place.name}</h3>
+                <div class="place-id">ID: ${place.id}</div>
+                <a href="qr-code-only.html?place=${place.id}" target="_blank" class="btn">
+                    View QR Code
+                </a>
+                <a href="mobile-feedback.html?place=${place.id}" target="_blank" class="btn btn-secondary">
+                    Preview Form
+                </a>
+            `;
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>

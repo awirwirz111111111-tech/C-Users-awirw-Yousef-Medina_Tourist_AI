@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medina - Share Your Feedback</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .card.main-form {
+            border: 4px solid #667eea;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .step-section {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .step-section.step-2 {
+            border-left-color: #764ba2;
+            background: linear-gradient(135deg, #fff9f8 0%, #fff0f4 100%);
+        }
+
+        .step-section.step-3 {
+            border-left-color: #764ba2;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+        }
+
+        .step-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .step-section.step-2 .step-title {
+            color: #764ba2;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            font-size: 3em;
+            margin: 30px 0;
+        }
+
+        .star {
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            opacity: 0.2;
+            filter: grayscale(100%);
+        }
+
+        .star:hover, .star.active {
+            transform: scale(1.2);
+            opacity: 1;
+            filter: grayscale(0%);
+        }
+
+        .rating-text {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-top: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .message {
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            font-size: 1.1em;
+            font-weight: bold;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .place-info {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .place-info.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .place-name {
+            font-weight: bold;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .place-desc {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            opacity: 0.85;
+            margin-top: 40px;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .char-count {
+            text-align: right;
+            color: #999;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+
+        .char-count.warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.7em;
+            }
+
+            .step-section {
+                padding: 18px;
+            }
+
+            .rating-group {
+                font-size: 2.2em;
+                gap: 8px;
+            }
+
+            select, input, textarea {
+                padding: 12px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕌 Welcome to Medina</h1>
+            <p>Share your experience and help us improve tourism</p>
+        </div>
+
+        <div class="card main-form">
+            <h2>✍️ Share Your Feedback</h2>
+            
+            <div id="message" class="message"></div>
+
+            <!-- STEP 1: SELECT PLACE -->
+            <div class="step-section step-1">
+                <div class="step-title">📍 Step 1: Select Your Location</div>
+                <div class="form-group">
+                    <label>Which place did you visit?</label>
+                    <select id="placeSelect" onchange="showPlaceInfo()">
+                        <option value="">-- Choose a place --</option>
+                        <option value="1">🕌 Masjid al-Nabawi (Prophet's Mosque)</option>
+                        <option value="2">🕌 Quba Mosque</option>
+                        <option value="3">⛰️ Mount Uhud</option>
+                        <option value="4">🕌 Masjid al-Qiblatain (Two Qiblas Mosque)</option>
+                        <option value="5">⛰️ Badr Battle Site</option>
+                        <option value="6">🏫 Islamic University of Medina</option>
+                        <option value="7">🕌 Masjid Abu Bakr As-Siddiq</option>
+                        <option value="8">🕌 Masjid Umar</option>
+                        <option value="9">🪦 Jannat al-Baqi (Baqi Cemetery)</option>
+                        <option value="10">🕌 Masjid al-Ghamama</option>
+                        <option value="11">🏛️ Dar al-Madinah Museum</option>
+                        <option value="12">🏛️ Al-Madinah Museum</option>
+                        <option value="13">🕌 Masjid al-Jumu'ah</option>
+                        <option value="14">🕌 Masjid Salman al-Farsi</option>
+                        <option value="15">🌿 The Prophet's Garden (Riyadh al-Jannah)</option>
+                        <option value="16">🕌 Masjid al-Aqaba</option>
+                        <option value="17">⛰️ Mount Sal'a</option>
+                        <option value="18">🕌 Masjid al-Rayah</option>
+                        <option value="19">🛍️ Suq al-Manakh (Traditional Market)</option>
+                        <option value="20">🏛️ Medina Heritage Museum</option>
+                    </select>
+                </div>
+                <div id="placeInfo" class="place-info"></div>
+            </div>
+
+            <!-- STEP 2: RATE -->
+            <div class="step-section step-2">
+                <div class="step-title">⭐ Step 2: Rate Your Experience</div>
+                <label style="text-align: center; margin-bottom: 20px;">How would you rate this place?</label>
+                <div class="rating-group">
+                    <span class="star" onclick="setRating(1)">⭐</span>
+                    <span class="star" onclick="setRating(2)">⭐</span>
+                    <span class="star" onclick="setRating(3)">⭐</span>
+                    <span class="star" onclick="setRating(4)">⭐</span>
+                    <span class="star" onclick="setRating(5)">⭐</span>
+                </div>
+                <div class="rating-text" id="ratingText">0/5</div>
+            </div>
+
+            <!-- STEP 3: FEEDBACK -->
+            <div class="step-section step-3">
+                <div class="step-title">💬 Step 3: Share Your Experience</div>
+                
+                <div class="form-group">
+                    <label>Your Name (optional)</label>
+                    <input type="text" id="name" placeholder="Enter your name">
+                </div>
+
+                <div class="form-group">
+                    <label>Email (optional)</label>
+                    <input type="email" id="email" placeholder="your.email@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label>📝 Your Feedback</label>
+                    <textarea id="feedback" placeholder="What did you like? What could be improved?&#10;Example: The mosque is beautiful and peaceful, but it was very crowded." maxlength="500" onkeyup="updateCharCount()"></textarea>
+                    <div class="char-count" id="charCount">0/500 characters</div>
+                </div>
+
+                <button class="btn" onclick="submitFeedback()">✅ Submit Your Feedback</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🌟 Thank you for helping us improve Medina tourism! 🌟</p>
+            <p style="font-size: 0.95em; margin-top: 10px;">Your feedback helps make Medina a better destination for visitors.</p>
+        </div>
+    </div>
+
+    <script>
+        const places = {
+            1: { name: "Masjid al-Nabawi", desc: "The holiest mosque in Islam, containing the tomb of Prophet Muhammad. One of the most important religious sites in the world." },
+            2: { name: "Quba Mosque", desc: "The first mosque ever built in Islamic history. Worshipping here is said to be equivalent to completing an Umrah." },
+            3: { name: "Mount Uhud", desc: "Historic mountain where the Battle of Uhud took place. Contains the graves of many companions of Prophet Muhammad." },
+            4: { name: "Masjid al-Qiblatain", desc: "The mosque with two mihrabs, where the direction of prayer was changed from Jerusalem to Mecca." },
+            5: { name: "Badr Battle Site", desc: "Location of the first major Islamic military victory. About 260 km from Medina." },
+            6: { name: "Islamic University of Medina", desc: "Premier institution for Islamic studies, founded in 1961. One of the most prestigious Islamic educational institutions." },
+            7: { name: "Masjid Abu Bakr As-Siddiq", desc: "Historic mosque containing the grave of Abu Bakr, the first Caliph of Islam." },
+            8: { name: "Masjid Umar", desc: "Historic mosque associated with Umar ibn al-Khattab, the second Caliph of Islam." },
+            9: { name: "Jannat al-Baqi", desc: "One of the earliest Islamic cemeteries where many companions of Prophet Muhammad are buried." },
+            10: { name: "Masjid al-Ghamama", desc: "Historic prayer ground where Prophet Muhammad led prayers during rain celebrations." },
+            11: { name: "Dar al-Madinah Museum", desc: "Museum showcasing Islamic heritage with artifacts, manuscripts, and exhibitions about Islamic history." },
+            12: { name: "Al-Madinah Museum", desc: "State-of-the-art museum with comprehensive collections covering Islamic history and the life of Prophet Muhammad." },
+            13: { name: "Masjid al-Jumu'ah", desc: "Historic mosque where Prophet Muhammad led the first Friday prayer after emigrating to Medina." },
+            14: { name: "Masjid Salman al-Farsi", desc: "Mosque named after the famous companion Salman al-Farsi, located in southern Medina." },
+            15: { name: "The Prophet's Garden (Riyadh al-Jannah)", desc: "The sacred garden in Masjid al-Nabawi between the Prophet's chamber and the pulpit." },
+            16: { name: "Masjid al-Aqaba", desc: "Historic mosque commemorating the Pledge of Aqaba where the Ansar pledged allegiance to Prophet Muhammad." },
+            17: { name: "Mount Sal'a", desc: "Historic mountain in Medina with great historical and spiritual significance." },
+            18: { name: "Masjid al-Rayah", desc: "Historic mosque in the old city of Medina with traditional Islamic architecture." },
+            19: { name: "Suq al-Manakh", desc: "Historic traditional marketplace in Medina offering local crafts, souvenirs, and traditional items." },
+            20: { name: "Medina Heritage Museum", desc: "Modern museum dedicated to preserving and displaying Medina's rich Islamic and cultural heritage." }
+        };
+
+        let currentRating = 0;
+        let selectedPlace = null;
+
+        function setRating(stars) {
+            currentRating = stars;
+            const msgs = {1: "Could be better", 2: "Could be better", 3: "Good", 4: "Very Good!", 5: "Excellent!"};
+            document.getElementById('ratingText').textContent = `${stars}/5 - ${msgs[stars]}`;
+            document.querySelectorAll('.star').forEach((star, index) => {
+                star.classList.toggle('active', index < stars);
+            });
+        }
+
+        function showPlaceInfo() {
+            const placeId = document.getElementById('placeSelect').value;
+            const placeInfo = document.getElementById('placeInfo');
+            if (!placeId) {
+                placeInfo.classList.remove('show');
+                selectedPlace = null;
+                return;
+            }
+            selectedPlace = placeId;
+            const place = places[placeId];
+            placeInfo.innerHTML = `<div class="place-name">📌 ${place.name}</div><div class="place-desc">${place.desc}</div>`;
+            placeInfo.classList.add('show');
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('feedback');
+            const charCount = document.getElementById('charCount');
+            const count = text.value.length;
+            charCount.textContent = `${count}/500 characters`;
+            charCount.classList.toggle('warning', count > 400);
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => messageDiv.style.display = 'none', 4000);
+        }
+
+        function submitFeedback() {
+            if (!selectedPlace) {
+                showMessage('❌ Please select a place first', 'error');
+                return;
+            }
+            if (currentRating === 0) {
+                showMessage('❌ Please rate the place', 'error');
+                return;
+            }
+            const feedback = {
+                placeId: selectedPlace,
+                placeName: places[selectedPlace].name,
+                name: document.getElementById('name').value || 'Anonymous',
+                email: document.getElementById('email').value,
+                rating: currentRating,
+                feedback: document.getElementById('feedback').value,
+                timestamp: new Date().toLocaleString()
+            };
+            let allFeedback = JSON.parse(localStorage.getItem('medina_feedback')) || [];
+            allFeedback.push(feedback);
+            localStorage.setItem('medina_feedback', JSON.stringify(allFeedback));
+            showMessage('✅ Thank you! Your feedback has been saved.', 'success');
+            setTimeout(() => {
+                document.getElementById('placeSelect').value = '';
+                document.getElementById('name').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('feedback').value = '';
+                document.getElementById('placeInfo').classList.remove('show');
+                setRating(0);
+                updateCharCount();
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
